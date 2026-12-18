@@ -1,1 +1,486 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070810">
+<title>NEURO AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+ --bg:#070810;--panel:#0d1020;--line:#ffffff12;
+ --purple:#9a78ff;--blue:#57c9ff;--muted:#777f9d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f6ff;font-family:Inter,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #9a78ff}
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.ambient:before,.ambient:after{
+ content:"";position:absolute;width:550px;height:550px;border-radius:50%;
+ filter:blur(140px);opacity:.16;animation:drift 12s infinite alternate ease-in-out
+}
+.ambient:before{background:#713fff;top:-370px;left:20%}
+.ambient:after{background:#0089e9;bottom:-420px;right:-150px;animation-delay:-5s}
+@keyframes drift{to{transform:translate(100px,120px) scale(1.2)}}
+.app{height:100dvh;display:flex;position:relative}
+
+/* SIDEBAR */
+.sidebar{
+ width:270px;flex-shrink:0;background:#0b0d19eF;
+ border-right:1px solid var(--line);padding:22px 17px;
+ display:flex;flex-direction:column;z-index:20;
+ transition:transform .3s;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 5px 35px}
+.brand-icon{
+ width:43px;height:43px;border-radius:15px;
+ display:grid;place-items:center;font-size:24px;
+ background:linear-gradient(140deg,#b59aff,#6057ee 65%,#45c6ed);
+ box-shadow:0 0 35px #8061ff55
+}
+.brand strong{font-size:19px;letter-spacing:1.5px}
+.brand strong span{color:#a88aff}
+.brand small{display:block;color:#656e8c;font-size:9px;letter-spacing:2px;margin-top:4px}
+.new{
+ height:48px;border:1px solid #9d82ff66;border-radius:13px;
+ background:linear-gradient(110deg,#8665f5,#594cbb);
+ font-size:13px;font-weight:700;box-shadow:0 7px 25px #765aff22;
+}
+.new:hover{filter:brightness(1.2)}
+.section-label{font-size:9px;letter-spacing:2px;color:#626b89;font-weight:800;margin:30px 9px 12px}
+.history{flex:1;overflow:auto}
+.history-item{
+ display:flex;gap:10px;align-items:center;
+ padding:12px;border-radius:10px;color:#a0a6be;
+ font-size:11px;cursor:pointer;margin-bottom:3px;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+.history-item:hover,.history-item.active{background:#ffffff0b;color:white}
+.side-links{display:grid;gap:5px;margin-bottom:17px}
+.side-link{
+ display:flex;align-items:center;gap:12px;padding:12px;
+ border:0;border-radius:10px;background:transparent;
+ color:#9aa1b9;text-align:left;font-size:12px
+}
+.side-link:hover,.side-link.active{background:#8a71ff16;color:#c6b7ff}
+.profile{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid var(--line)}
+.profile-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#765eea,#2999be);display:grid;place-items:center;font-weight:800}
+.profile b{font-size:11px}.profile small{display:block;font-size:9px;color:#707993;margin-top:4px}
+
+/* MAIN */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.header{
+ height:68px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 27px;background:#090b16a8;backdrop-filter:blur(22px)
+}
+.header-left{display:flex;align-items:center;gap:12px}
+.menu{display:none;border:1px solid var(--line);background:#ffffff08;border-radius:10px;padding:9px}
+.page-name{font-size:13px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:14px}
+.status{font-size:9px;color:#75dcb0;letter-spacing:1px;display:flex;align-items:center;gap:7px}
+.status i{width:6px;height:6px;border-radius:50%;background:#70e5a7;box-shadow:0 0 10px #70e5a7}
+.model{background:#15172a;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:#ddd9f9;font-size:10px;outline:0}
+
+/* PAGES */
+.page{display:none;flex:1;min-height:0;overflow:auto}
+.page.active{display:flex;flex-direction:column}
+.home{align-items:center;justify-content:center;padding:24px 20px 35px}
+.hero{text-align:center;width:100%;max-width:850px;margin:auto}
+.orb-wrap{width:160px;height:160px;margin:0 auto 20px;position:relative;display:grid;place-items:center}
+.orb{
+ width:120px;height:120px;border-radius:50%;position:relative;
+ background:radial-gradient(circle at 32% 25%,#fff 0,#b8a0ff 4%,#8461ed 19%,#3639a7 49%,#111c43 72%,#070b1c 100%);
+ box-shadow:0 0 30px #8764ff77,0 0 90px #7450ff35,inset -13px -15px 30px #020411;
+ animation:orbfloat 5s ease-in-out infinite;
+}
+.orb:before{
+ content:"";position:absolute;inset:-10px;border-radius:50%;
+ border:1px solid #b5a1ff77;transform:rotateX(68deg) rotate(-25deg);
+ box-shadow:0 0 15px #9e82ff66
+}
+.orb:after{
+ content:"";position:absolute;inset:16px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#ffffffa0,transparent 30%);
+ filter:blur(5px)
+}
+.orbit{
+ position:absolute;width:155px;height:155px;border:1px solid #a18aff35;
+ border-radius:50%;transform:rotateX(65deg) rotate(-25deg);
+ animation:spin 12s linear infinite
+}
+.orbit.two{width:177px;height:177px;transform:rotateX(70deg) rotate(55deg);animation-duration:17s;animation-direction:reverse}
+@keyframes orbfloat{50%{transform:translateY(-9px) scale(1.04)}}
+@keyframes spin{to{transform:rotateX(65deg) rotate(335deg)}}
+.eyebrow{
+ display:inline-block;padding:8px 13px;border-radius:30px;
+ border:1px solid #a084ff44;background:#9975ff0d;
+ color:#b9a4ff;font-size:9px;letter-spacing:2px;font-weight:800;margin-bottom:17px
+}
+h1{font-size:clamp(35px,6vw,62px);letter-spacing:-3px;line-height:1.05;margin:0;font-weight:900}
+.gradient{background:linear-gradient(100deg,#c2aaff,#8e91ff,#63d7f7);background-clip:text;color:transparent}
+.intro{color:#858da8;font-size:13px;line-height:1.8;max-width:470px;margin:17px auto 28px}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:27px}
+.suggestion{
+ background:#15172a;border:1px solid var(--line);color:#b8bfd5;
+ border-radius:30px;padding:10px 14px;font-size:10px;transition:.2s
+}
+.suggestion:hover{border-color:#9276ff;color:white;background:#8870ff16}
+.quick-grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:11px;max-width:760px;margin:auto
+}
+.quick{
+ text-align:left;border:1px solid var(--line);
+ border-radius:15px;padding:15px 13px;
+ background:linear-gradient(145deg,#171a2c,#101322);
+ transition:.22s;min-width:0
+}
+.quick:hover{transform:translateY(-4px);border-color:#8f76ff88;background:#1b1c36}
+.quick .ico{
+ width:34px;height:34px;border-radius:11px;
+ background:#9275ff20;display:grid;place-items:center;
+ font-size:17px;color:#c4adff;margin-bottom:12px
+}
+.quick b{display:block;font-size:11px;margin-bottom:6px}
+.quick small{color:#7e87a2;font-size:9px;line-height:1.5}
+
+/* CHAT */
+.chat-page{padding:23px 18px}
+.messages{width:100%;max-width:780px;margin:auto;display:flex;flex-direction:column;gap:23px}
+.message{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:35px;height:35px;flex-shrink:0;border-radius:12px;background:linear-gradient(140deg,#a48aff,#535ee6);display:grid;place-items:center}
+.message.user .avatar{background:#282b42}
+.msg-body{flex:1;min-width:0}
+.msg-name{font-size:10px;color:#939bb5;font-weight:700;margin:3px 0 9px}
+.bubble{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#e2e5f4}
+.message.user .bubble{padding:12px 15px;background:#191c30;border:1px solid var(--line);border-radius:5px 14px 14px 14px}
+.loading{font-size:12px;color:#b39dff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+
+/* TOOLS PAGE */
+.tools-page{padding:40px 25px;align-items:center}
+.tools-inner{width:100%;max-width:900px}
+.tools-inner h2{font-size:30px;margin:5px 0 10px}
+.tools-inner>p{color:#8088a3;font-size:12px;line-height:1.7;margin-bottom:28px}
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tool-card{
+ background:linear-gradient(145deg,#171a2d,#101321);
+ border:1px solid var(--line);border-radius:17px;padding:20px;
+ transition:.2s;cursor:pointer
+}
+.tool-card:hover{border-color:#9276ff88;transform:translateY(-3px)}
+.tool-icon{font-size:24px;margin-bottom:17px}
+.tool-card b{font-size:13px;display:block;margin-bottom:8px}
+.tool-card p{font-size:10px;line-height:1.7;color:#848da8;margin:0}
+
+/* COMPOSER */
+.footer{padding:10px 20px 17px;background:linear-gradient(transparent,#080912 30%)}
+.composer{
+ max-width:780px;margin:auto;background:#15182a;
+ border:1px solid #363752;border-radius:18px;padding:10px;
+ box-shadow:0 15px 60px #0005;transition:.2s
+}
+.composer:focus-within{border-color:#947bff99;box-shadow:0 0 30px #8265ff12}
+.input-row{display:flex;align-items:center;gap:9px}
+#prompt{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:11px;font-size:13px}
+#prompt::placeholder{color:#69718c}
+.attach,.send{width:39px;height:39px;border-radius:11px;border:1px solid var(--line);background:#ffffff08;font-size:17px}
+.attach{color:#a6acc3}
+.send{background:linear-gradient(140deg,#a18aff,#6262e8);border:0;font-size:21px;box-shadow:0 3px 17px #8265ff55}
+.send:hover{filter:brightness(1.18)}
+.note{text-align:center;color:#525d77;font-size:9px;margin-top:10px}
+
+/* RESPONSIVE */
+@media(max-width:900px){.quick-grid{grid-template-columns:repeat(2,1fr)}.tools-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .sidebar{position:fixed;top:0;bottom:0;left:0;transform:translateX(-105%);width:275px}
+ .sidebar.open{transform:translateX(0)}
+ .overlay{display:none;position:fixed;inset:0;background:#0009;z-index:15}
+ .overlay.show{display:block}
+ .menu{display:block}
+ .header{height:60px;padding:0 13px}
+ .header-right{gap:8px}
+ .status{font-size:0}
+ .status i{width:8px;height:8px}
+ .model{padding:8px;font-size:9px}
+ .home{padding:15px 13px}
+ .orb-wrap{width:130px;height:130px;margin-bottom:12px}
+ .orb{width:95px;height:95px}
+ .orbit{width:130px;height:130px}
+ .orbit.two{width:145px;height:145px}
+ h1{letter-spacing:-2px}
+ .intro{font-size:11px;margin:13px auto 20px}
+ .suggestions{gap:7px;margin-bottom:20px}
+ .suggestion{font-size:9px;padding:9px 11px}
+ .quick-grid{gap:9px}
+ .quick{padding:12px}
+ .quick b{font-size:10px}
+ .quick small{font-size:9px}
+ .footer{padding:9px 10px 13px}
+ .chat-page{padding:17px 12px}
+ .tools-page{padding:25px 14px}
+ .tools-grid{gap:9px}
+ .tool-card{padding:14px}
+ .tools-inner h2{font-size:25px}
+}
+@media(max-height:690px){
+ .orb-wrap{width:110px;height:110px;margin-bottom:8px}
+ .orb{width:83px;height:83px}
+ .orbit{width:110px;height:110px}
+ .orbit.two{width:125px;height:125px}
+ .intro{margin:10px auto 15px}
+ .suggestions{margin-bottom:15px}
+ .quick{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div><strong>NEURO <span>AI</span></strong><small>INTELLIGENCE SPACE</small></div>
+ </div>
+ <button class="new" onclick="newChat()">＋ &nbsp; Новый диалог</button>
+
+ <div class="section-label">WORKSPACE</div>
+ <div class="side-links">
+  <button class="side-link active" onclick="showPage('home',this)">⌂ &nbsp; Главная</button>
+  <button class="side-link" onclick="showPage('tools',this)">✧ &nbsp; AI-инструменты</button>
+  <button class="side-link" onclick="showPage('chat',this)">◈ &nbsp; Мой чат</button>
+ </div>
+
+ <div class="section-label">ИСТОРИЯ ДИАЛОГОВ</div>
+ <div class="history" id="history"></div>
+
+ <div class="profile">
+  <div class="profile-icon">N</div>
+  <div><b>NEURO USER</b><small>Personal workspace</small></div>
+ </div>
+</aside>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<main class="main">
+ <header class="header">
+  <div class="header-left">
+   <button class="menu" onclick="toggleMenu()">☰</button>
+   <span class="page-name" id="pageName">Главная</span>
+  </div>
+  <div class="header-right">
+   <div class="status"><i></i> SYSTEM READY</div>
+   <select class="model" id="mode" aria-label="Режим ИИ">
+    <option value="NEURO">NEURO</option>
+    <option value="CREATIVE">CREATIVE</option>
+    <option value="STUDY">STUDY</option>
+    <option value="CODER">CODER</option>
+   </select>
+  </div>
+ </header>
+
+ <section class="page home active" id="home">
+  <div class="hero">
+   <div class="orb-wrap">
+    <div class="orbit"></div><div class="orbit two"></div>
+    <div class="orb"></div>
+   </div>
+   <div class="eyebrow">✦ INTELLIGENCE REIMAGINED</div>
+   <h1>Твой мир.<br><span class="gradient">Твой интеллект.</span></h1>
+   <p class="intro">Добро пожаловать в NEURO AI. Исследуй идеи, создавай проекты, изучай технологии и открывай новые возможности.</p>
+
+   <div class="suggestions">
+    <button class="suggestion" onclick="suggest('Расскажи о будущем искусственного интеллекта')">Будущее ИИ ↗</button>
+    <button class="suggestion" onclick="suggest('Помоги придумать уникальный проект')">Новая идея ↗</button>
+    <button class="suggestion" onclick="suggest('Объясни сложную тему простыми словами')">Обучение ↗</button>
+   </div>
+
+   <div class="quick-grid">
+    <button class="quick" onclick="suggest('Помоги создать современный сайт')">
+     <div class="ico">⌘</div><b>Разработка</b><small>Создание сайтов и программ</small>
+    </button>
+    <button class="quick" onclick="suggest('Придумай необычный творческий проект')">
+     <div class="ico">✧</div><b>Творчество</b><small>Идеи и новые концепции</small>
+    </button>
+    <button class="quick" onclick="suggest('Расскажи интересный научный факт')">
+     <div class="ico">◉</div><b>Наука</b><small>Знания и исследования</small>
+    </button>
+    <button class="quick" onclick="suggest('Объясни, как работают нейросети')">
+     <div class="ico">◇</div><b>Нейросети</b><small>Мир искусственного интеллекта</small>
+    </button>
+   </div>
+  </div>
+ </section>
+
+ <section class="page chat-page" id="chat">
+  <div class="messages" id="messages"></div>
+ </section>
+
+ <section class="page tools-page" id="tools">
+  <div class="tools-inner">
+   <div class="eyebrow">✦ NEURO ECOSYSTEM</div>
+   <h2>AI-инструменты</h2>
+   <p>Технологии для работы, творчества, обучения и разработки.</p>
+   <div class="tools-grid">
+    <div class="tool-card" onclick="tool('Генератор идей','Придумай пять оригинальных идей для проекта.')">
+     <div class="tool-icon">✧</div><b>Генератор идей</b><p>Создавай концепции и находи нестандартные решения.</p>
+    </div>
+    <div class="tool-card" onclick="tool('AI-программист','Помоги мне написать программу.')">
+     <div class="tool-icon">⌘</div><b>AI-программист</b><p>Помощь с кодом, сайтами и программированием.</p>
+    </div>
+    <div class="tool-card" onclick="tool('AI-учитель','Объясни мне сложную тему простыми словами.')">
+     <div class="tool-icon">◈</div><b>AI-учитель</b><p>Изучай новые предметы и разбирай сложные темы.</p>
+    </div>
+    <div class="tool-card" onclick="tool('Научная лаборатория','Расскажи о необычном научном открытии.')">
+     <div class="tool-icon">◎</div><b>Научная лаборатория</b><p>Исследуй науку, технологии и открытия.</p>
+    </div>
+    <div class="tool-card" onclick="tool('AI-копирайтер','Помоги создать качественный текст.')">
+     <div class="tool-icon">▤</div><b>AI-копирайтер</b><p>Создавай тексты, описания и концепции.</p>
+    </div>
+    <div class="tool-card" onclick="tool('AI-аналитик','Помоги проанализировать мою идею.')">
+     <div class="tool-icon">⌁</div><b>AI-аналитик</b><p>Разбирай идеи, планы и информацию.</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <footer class="footer">
+  <div class="composer">
+   <div class="input-row">
+    <button class="attach" title="Файлы" onclick="alert('Загрузка файлов появится после подключения сервера.')">＋</button>
+    <input id="prompt" placeholder="Спроси что-нибудь у NEURO AI..." autocomplete="off">
+    <button class="send" onclick="send()">↑</button>
+   </div>
+  </div>
+  <div class="note">NEURO AI · THINK DIFFERENTLY</div>
+ </footer>
+</main>
+</div>
+
+<script>
+let chats=[];
+let current=-1;
+let page='home';
+const $=id=>document.getElementById(id);
+
+function toggleMenu(){
+ $('sidebar').classList.toggle('open');
+ $('overlay').classList.toggle('show');
+}
+
+function showPage(name,button){
+ page=name;
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(name).classList.add('active');
+ document.querySelectorAll('.side-link').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ $('pageName').textContent={home:'Главная',chat:'Мой чат',tools:'AI-инструменты'}[name];
+ $('sidebar').classList.remove('open');
+ $('overlay').classList.remove('show');
+ if(name==='chat')renderMessages();
+}
+
+function newChat(){
+ chats.push({title:'Новый диалог',items:[]});
+ current=chats.length-1;
+ renderHistory();
+ showPage('chat',document.querySelectorAll('.side-link')[2]);
+ $('prompt').focus();
+}
+
+function suggest(text){
+ $('prompt').value=text;
+ send();
+}
+
+function tool(name,prompt){
+ newChat();
+ chats[current].title=name;
+ $('prompt').value=prompt;
+ renderHistory();
+ send();
+}
+
+function send(){
+ const value=$('prompt').value.trim();
+ if(!value)return;
+ if(current===-1)newChat();
+
+ const chat=chats[current];
+ chat.items.push({role:'user',text:value});
+ if(chat.title==='Новый диалог')chat.title=value.slice(0,35);
+
+ $('prompt').value='';
+ renderHistory();
+ showPage('chat',document.querySelectorAll('.side-link')[2]);
+ renderMessages();
+
+ const mode=$('mode').value;
+ const loading=document.createElement('div');
+ loading.className='message';
+ loading.id='loading';
+ loading.innerHTML='<div class="avatar">✦</div><div class="msg-body"><div class="msg-name">NEURO AI</div><div class="loading">Подготовка демонстрационного ответа...</div></div>';
+ $('messages').appendChild(loading);
+
+ setTimeout(()=>{
+  if(!chats.includes(chat))return;
+  chat.items.push({
+   role:'ai',
+   text:'Твой запрос получен.\n\nСейчас NEURO AI работает в демонстрационном режиме. Для настоящих интеллектуальных ответов требуется подключить языковую модель через защищённый серверный API.\n\nАктивный режим: '+mode+'.'
+  });
+  renderMessages();
+ },650);
+}
+
+function renderHistory(){
+ $('history').innerHTML='';
+ chats.forEach((chat,i)=>{
+  const el=document.createElement('div');
+  el.className='history-item'+(i===current?' active':'');
+  el.textContent='◈  '+chat.title;
+  el.onclick=()=>{
+   current=i;
+   renderHistory();
+   renderMessages();
+   showPage('chat',document.querySelectorAll('.side-link')[2]);
+  };
+  $('history').appendChild(el);
+ });
+}
+
+function renderMessages(){
+ $('messages').innerHTML='';
+ if(current<0)return;
+ chats[current].items.forEach(msg=>{
+  const row=document.createElement('div');
+  row.className='message '+(msg.role==='user'?'user':'');
+  const avatar=document.createElement('div');
+  avatar.className='avatar';
+  avatar.textContent=msg.role==='user'?'U':'✦';
+  const body=document.createElement('div');
+  body.className='msg-body';
+  const name=document.createElement('div');
+  name.className='msg-name';
+  name.textContent=msg.role==='user'?'YOU':'NEURO AI';
+  const bubble=document.createElement('div');
+  bubble.className='bubble';
+  bubble.textContent=msg.text;
+  body.append(name,bubble);
+  row.append(avatar,body);
+  $('messages').appendChild(row);
+ });
+ $('chat').scrollTop=$('chat').scrollHeight;
+}
+
+$('prompt').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}
+});
+renderHistory();
+</script>
+</body>
+</html>
